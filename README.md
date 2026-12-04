@@ -47,3 +47,7 @@ checks `android_source.zip`, `android_debug.apk`, and `android_release.apk` befo
 
 ### GitHub Actions Android SDK requirements
 The workflow installs Android Platform 34, Build Tools 34.0.0, Platform-Tools, NDK 23.2.8568313, and CMake 3.10.2.4988404 for the Godot 4.3 Android exporter.
+
+
+### Android texture compression
+The project enables ETC2/ASTC texture import for Android export. This is required by the Godot 4.3 Android exporter.
