@@ -1,1 +1,37 @@
-# FpsChatGpt
+# NightFox FPS
+
+**NightFox FPS** is an original mobile-first 3D arena FPS prototype made with Godot 4.3.
+
+## Included in this starter build
+- First-person 3D movement and mouse look (desktop testing)
+- Android touch look and a basic left-side movement pad
+- Center crosshair
+- Two fictional energy weapons with a weapon-switch animation
+- Magazine reload animation and ammo/reserve counter
+- Hitscan target practice and score counter
+- Procedurally built enclosed arena with cover, lanes and raised platform
+- GitHub Actions workflow for Android debug APK artifacts
+
+## Engine
+Godot 4.3, Compatibility renderer. The project intentionally uses procedural placeholder geometry so it can be opened without downloading copyrighted game assets.
+
+## Open and test
+1. Install Godot 4.3.
+2. Import this folder using **Import** in Godot Project Manager.
+3. Open the project and press **F6/F5**.
+4. Desktop: WASD to move, mouse to look, left click to fire, R to reload, Q to switch weapon, Space to jump.
+5. Android: export using an installed Android build template and SDK. Touch the right side to look; use the on-screen action buttons.
+
+## Build APK with GitHub
+1. Create a GitHub repository and upload the contents of this folder to its root.
+2. In GitHub, open **Actions** and run **Build Android APK** (or push to `main`).
+3. Download the `NightFoxFPS-Android` artifact from the workflow run.
+
+### Important Android export setup
+Godot's Android export templates and Android SDK/JDK must be available to the build environment. The workflow uses a Godot CI image; if the runner reports missing Android templates/SDK components, configure the matching Godot export templates and Android SDK versions for Godot 4.3, then rerun. For a signed release APK, configure a keystore securely with GitHub Actions secrets; never commit signing keys or passwords.
+
+## Current prototype limitations
+This is a playable foundation, not a finished CS2-scale game. It currently has placeholder geometry, basic target bots, no multiplayer, no sound pack, no polished character rigs, and no optimized imported map/weapon assets. The included weapons are fictional energy blasters, not replicas of real firearms. Next milestones: proper mobile joystick, bot navigation/AI, original character models, sound and effects, map polish, settings, performance profiling, and multiplayer architecture.
+
+## Asset licensing
+Only add 3D models, textures, maps, fonts, and audio that you created or that have licenses permitting redistribution in an APK and source repository. Keep each asset's license/attribution in `ASSET_LICENSES.md`.
