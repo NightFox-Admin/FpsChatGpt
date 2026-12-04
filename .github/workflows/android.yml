@@ -31,7 +31,8 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" \
+            "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
       - name: Install Godot 4.3 and Android export templates
         shell: bash
@@ -80,8 +81,13 @@ jobs:
           test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
           test -d "$ANDROID_HOME/platforms/android-34"
           test -d "$ANDROID_HOME/build-tools/34.0.0"
+          test -d "$ANDROID_HOME/platform-tools"
+          test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          "$ANDROID_HOME/platform-tools/adb" start-server || true
           mkdir -p build
-          "$GODOT_BIN" --headless --path . --export-debug "Android" build/NightFoxFPS-debug.apk
+          "$GODOT_BIN" --headless --verbose --path . --export-debug "Android" build/NightFoxFPS-debug.apk
           test -s build/NightFoxFPS-debug.apk
 
       - name: Upload APK

@@ -43,3 +43,7 @@ This avoids requiring a project-local `android/build` Gradle template, which cau
 "Android build template not installed in the project" export error. The workflow installs
 the matching Godot 4.3 templates into the exact versioned export-template directory and
 checks `android_source.zip`, `android_debug.apk`, and `android_release.apk` before export.
+
+
+### GitHub Actions Android SDK requirements
+The workflow installs Android Platform 34, Build Tools 34.0.0, Platform-Tools, NDK 23.2.8568313, and CMake 3.10.2.4988404 for the Godot 4.3 Android exporter.
