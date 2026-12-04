@@ -8,8 +8,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -17,30 +21,37 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+      # GitHub's Ubuntu runner already includes Android command-line tools.
+      # Do not use android-actions/setup-android: its setup path currently
+      # attempts to install the obsolete SDK package named "tools".
       - name: Install Android SDK packages
+        shell: bash
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          set -euxo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Godot 4.3 and Android export templates
         shell: bash
         run: |
           set -euxo pipefail
-          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.3.stable" "$RUNNER_TEMP/godot/template_extract"
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
           curl -fL "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot/godot.zip"
-          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
-          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.3-stable_linux.x86_64' | head -n 1)"
-          test -n "$GODOT_BIN"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot/bin"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot/bin" -type f -name 'Godot_v4.3-stable_linux.x86_64' | head -n 1)"
           chmod +x "$GODOT_BIN"
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+
           curl -fL "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o "$RUNNER_TEMP/godot/templates.tpz"
-          unzip -oq "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/template_extract"
-          TEMPLATE_DIR="$(dirname "$(find "$RUNNER_TEMP/godot/template_extract" -type f -name android_source.zip -print -quit)")"
-          test -f "$TEMPLATE_DIR/android_source.zip"
-          cp -a "$TEMPLATE_DIR"/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          mkdir -p "$RUNNER_TEMP/godot/templates-unpacked"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates-unpacked"
+          if [ -d "$RUNNER_TEMP/godot/templates-unpacked/templates" ]; then
+            cp -a "$RUNNER_TEMP/godot/templates-unpacked/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          else
+            cp -a "$RUNNER_TEMP/godot/templates-unpacked/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          fi
           test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
 
       - name: Create temporary Android debug keystore
@@ -55,6 +66,7 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000
 
       - name: Import project and export APK
+        shell: bash
         run: |
           set -euxo pipefail
           "$GODOT_BIN" --version
