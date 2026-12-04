@@ -8,17 +8,64 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Import project
-        run: godot --headless --editor --path . --quit
-      - name: Build debug APK
-        run: |
-          mkdir -p build
-          godot --headless --path . --export-debug "Android" build/NightFoxFPS-debug.apk
-      - uses: actions/upload-artifact@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          name: NightFoxFPS-Android
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Godot 4.3 and Android export templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.3.stable" "$RUNNER_TEMP/godot/template_extract"
+          curl -fL "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 1 -type f -name 'Godot_v4.3-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl -fL "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -oq "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/template_extract"
+          TEMPLATE_DIR="$(dirname "$(find "$RUNNER_TEMP/godot/template_extract" -type f -name android_source.zip -print -quit)")"
+          test -f "$TEMPLATE_DIR/android_source.zip"
+          cp -a "$TEMPLATE_DIR"/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
+
+      - name: Create temporary Android debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+
+      - name: Import project and export APK
+        run: |
+          set -euxo pipefail
+          "$GODOT_BIN" --version
+          "$GODOT_BIN" --headless --editor --path . --quit
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-debug "Android" build/NightFoxFPS-debug.apk
+          test -s build/NightFoxFPS-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NightFoxFPS-Android-debug
           path: build/NightFoxFPS-debug.apk
+          if-no-files-found: error

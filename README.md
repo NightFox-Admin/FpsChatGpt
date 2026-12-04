@@ -28,7 +28,7 @@ Godot 4.3, Compatibility renderer. The project intentionally uses procedural pla
 3. Download the `NightFoxFPS-Android` artifact from the workflow run.
 
 ### Important Android export setup
-Godot's Android export templates and Android SDK/JDK must be available to the build environment. The workflow uses a Godot CI image; if the runner reports missing Android templates/SDK components, configure the matching Godot export templates and Android SDK versions for Godot 4.3, then rerun. For a signed release APK, configure a keystore securely with GitHub Actions secrets; never commit signing keys or passwords.
+Godot's Android export templates and Android SDK/JDK must be available to the build environment. The workflow installs Java 17, Android SDK Platform 34 / Build Tools 34.0.0, the official Godot 4.3 binary, and matching Android export templates automatically. It creates a temporary debug keystore for CI builds. For a signed release APK, configure a keystore securely with GitHub Actions secrets; never commit signing keys or passwords.
 
 ## Current prototype limitations
 This is a playable foundation, not a finished CS2-scale game. It currently has placeholder geometry, basic target bots, no multiplayer, no sound pack, no polished character rigs, and no optimized imported map/weapon assets. The included weapons are fictional energy blasters, not replicas of real firearms. Next milestones: proper mobile joystick, bot navigation/AI, original character models, sound and effects, map polish, settings, performance profiling, and multiplayer architecture.
