@@ -35,3 +35,11 @@ This is a playable foundation, not a finished CS2-scale game. It currently has p
 
 ## Asset licensing
 Only add 3D models, textures, maps, fonts, and audio that you created or that have licenses permitting redistribution in an APK and source repository. Keep each asset's license/attribution in `ASSET_LICENSES.md`.
+
+
+## GitHub Actions export note (v4)
+The Android preset uses Godot's standard Android export templates (`gradle_build/use_gradle_build=false`).
+This avoids requiring a project-local `android/build` Gradle template, which caused the
+"Android build template not installed in the project" export error. The workflow installs
+the matching Godot 4.3 templates into the exact versioned export-template directory and
+checks `android_source.zip`, `android_debug.apk`, and `android_release.apk` before export.

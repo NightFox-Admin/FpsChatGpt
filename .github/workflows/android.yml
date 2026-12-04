@@ -52,7 +52,12 @@ jobs:
           else
             cp -a "$RUNNER_TEMP/godot/templates-unpacked/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
           fi
-          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          echo "Installed Godot Android templates:"
+          find "$TEMPLATE_DIR" -maxdepth 1 -type f -printf '%f\\n' | sort
+          test -s "$TEMPLATE_DIR/android_source.zip"
+          test -s "$TEMPLATE_DIR/android_debug.apk"
+          test -s "$TEMPLATE_DIR/android_release.apk"
 
       - name: Create temporary Android debug keystore
         run: |
@@ -71,6 +76,10 @@ jobs:
           set -euxo pipefail
           "$GODOT_BIN" --version
           "$GODOT_BIN" --headless --editor --path . --quit
+          echo "Checking Godot Android export template and SDK configuration..."
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
+          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
           mkdir -p build
           "$GODOT_BIN" --headless --path . --export-debug "Android" build/NightFoxFPS-debug.apk
           test -s build/NightFoxFPS-debug.apk
